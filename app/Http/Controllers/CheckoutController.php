@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
+use App\Models\Coupon;
+use App\Models\ShippingAddress;
 use Illuminate\Http\Request;
 
 class CheckoutController extends Controller
@@ -21,9 +23,17 @@ class CheckoutController extends Controller
             $total += $item['price'] * $item['quantity'];
         }
 
+        // Apply coupon discount if present
+        $coupon = session()->get('coupon');
+        if ($coupon) {
+            $total = $coupon->applyDiscount($total);
+        }
+
         $order = Order::create([
             'user_id' => auth()->id(),
             'total_price' => $total,
+            'payment_status' => 'pending', // COD
+            'shipping_address_id' => $request->input('shipping_address_id'),
         ]);
 
         foreach ($cart as $product_id => $item) {
@@ -39,6 +49,7 @@ class CheckoutController extends Controller
         }
 
         session()->forget('cart');
+        session()->forget('coupon'); // Clear coupon after use
         return redirect()->route('orders.show', $order->id)->with('success', 'Order placed successfully!');
     }
 }

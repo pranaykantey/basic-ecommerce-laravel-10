@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use App\Models\ShippingAddress;
 
 class Order extends Model
 {
@@ -14,6 +15,7 @@ class Order extends Model
         'status',
         'total_price',
         'payment_status',
+        'shipping_address_id',
     ];
 
     public function user()
@@ -24,5 +26,10 @@ class Order extends Model
     public function orderItems()
     {
         return $this->hasMany(OrderItem::class);
+    }
+
+    public function shippingAddress()
+    {
+        return $this->belongsTo(ShippingAddress::class);
     }
 }
