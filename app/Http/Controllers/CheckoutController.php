@@ -1,0 +1,44 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Order;
+use App\Models\OrderItem;
+use App\Models\Product;
+use Illuminate\Http\Request;
+
+class CheckoutController extends Controller
+{
+    public function placeOrder(Request $request)
+    {
+        $cart = session()->get('cart', []);
+        if (empty($cart)) {
+            return redirect()->back()->with('error', 'Cart is empty!');
+        }
+
+        $total = 0;
+        foreach ($cart as $item) {
+            $total += $item['price'] * $item['quantity'];
+        }
+
+        $order = Order::create([
+            'user_id' => auth()->id(),
+            'total_price' => $total,
+        ]);
+
+        foreach ($cart as $product_id => $item) {
+            OrderItem::create([
+                'order_id' => $order->id,
+                'product_id' => $product_id,
+                'quantity' => $item['quantity'],
+                'price' => $item['price'],
+            ]);
+
+            $product = Product::find($product_id);
+            $product->decrement('stock', $item['quantity']);
+        }
+
+        session()->forget('cart');
+        return redirect()->route('orders.show', $order->id)->with('success', 'Order placed successfully!');
+    }
+}
