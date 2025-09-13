@@ -9,8 +9,24 @@ use App\Models\Coupon;
 use App\Models\ShippingAddress;
 use Illuminate\Http\Request;
 
+/**
+ * Checkout Controller
+ *
+ * Handles the checkout process, including order placement,
+ * coupon application, and shipping address management.
+ */
 class CheckoutController extends Controller
 {
+    /**
+     * Place an order from the shopping cart.
+     *
+     * Processes the cart items, applies coupons if available,
+     * creates order and order items, updates product stock,
+     * and redirects to order confirmation page.
+     *
+     * @param \Illuminate\Http\Request $request
+     * @return \Illuminate\Http\RedirectResponse
+     */
     public function placeOrder(Request $request)
     {
         $cart = session()->get('cart', []);
